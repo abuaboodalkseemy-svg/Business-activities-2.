@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة التكاليف</title>
+
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{margin:0;background:linear-gradient(135deg,#0f172a,#1e293b);min-height:100vh;color:#111;padding-bottom:60px}
+header{background:#020617;color:white;text-align:center;padding:22px}
+header h1{margin:0;text-transform:capitalize;font-size:20px}
+.container{max-width:1100px;margin:30px auto;padding:20px}
+.card{background:white;border-radius:18px;padding:25px;margin-bottom:20px;box-shadow:0 15px 35px rgba(0,0,0,.25)}
+input,select,textarea,button{width:100%;padding:13px;margin:8px 0;border-radius:10px;border:1px solid #cbd5e1;font-size:15px}
+textarea{min-height:90px}
+button{background:#2563eb;color:white;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#1d4ed8}
+.hidden{display:none}
+.login-box{max-width:450px;margin:auto}
+.table-responsive { overflow-x: auto; width: 100%; }
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:500px}
+th,td{border:1px solid #e5e7eb;padding:10px;text-align:center}
+th{background:#0f172a;color:white}
+.danger{background:#dc2626}
+.success{background:#16a34a}
+.gray{background:#475569}
+.msg{padding:12px;border-radius:10px;margin-top:10px;text-align:center;font-weight:bold;background:#dbeafe;color:#1e3a8a}
+.err{background:#fee2e2;color:#991b1b}
+a{color:#2563eb;font-weight:bold}
+footer{background:#020617;color:white;text-align:center;padding:18px;position:fixed;bottom:0;width:100%;direction:ltr}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Business Administration Activities</h1>
+</header>
+
+<div class="container">
+
+<!-- صفحة تسجيل الدخول -->
+<div id="loginPage" class="card login-box">
+<h2>تسجيل الدخول</h2>
+<select id="loginType">
+<option value="student">طالب</option>
+<option value="doctor">دكتور</option>
+<option value="admin">مشرف</option>
+</select>
+<input id="loginName" type="text" placeholder="اسم المستخدم">
+<input id="loginPass" type="password" placeholder="كلمة المرور">
+<button type="button" onclick="login()">دخول</button>
+<div id="loginMsg"></div>
+</div>
+
+<!-- لوحة المشرف -->
+<div id="adminPage" class="hidden">
+<div class="card">
+<button type="button" class="gray" onclick="logout()">تسجيل خروج</button>
+<h2>لوحة المشرف</h2>
+<div>
+<input id="doctorName" type="text" placeholder="اسم الدكتور">
+<input id="doctorPass" type="password" placeholder="كلمة مرور الدكتور">
+<button type="button" onclick="addDoctor()">إضافة دكتور</button>
+</div>
+<div id="adminMsg"></div>
+</div>
+
+<div class="card">
+<h3>قائمة الدكاترة</h3>
+<div class="table-responsive">
+<table>
+<thead>
+<tr>
+<th>اسم الدكتور</th>
+<th>تعديل</th>
+<th>حذف</th>
+</tr>
+</thead>
+<tbody id="doctorsTable"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>كل التكاليف</h3>
+<div class="table-responsive">
+<table>
+<thead>
+<tr>
+<th>الطالب</th>
+<th>الدكتور</th>
+<th>العنوان</th>
+<th>الحالة</th>
+</tr>
+</thead>
+<tbody id="adminAssignments"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- صفحة الطالب -->
+<div id="studentPage" class="hidden">
+<div class="card">
+<button type="button" class="gray" onclick="logout()">تسجيل خروج</button>
+<h2>صفحة الطالب</h2>
+<p>مرحبًا: <strong id="studentNameShow"></strong></p>
+<select id="studentDoctor"></select>
+<input id="assignmentTitle" type="text" placeholder="عنوان التكليف">
+<textarea id="assignmentDesc" placeholder="وصف التكليف"></textarea>
+<input id="assignmentFile" type="file">
+<button type="button" onclick="sendAssignment()">إرسال التكليف</button>
+<div id="studentMsg"></div>
+</div>
+
+<div class="card">
+<h3>تكاليفي</h3>
+<div class="table-responsive">
+<table>
+<thead>
+<tr>
+<th>الدكتور</th>
+<th>العنوان</th>
+<th>التقييم</th>
+<th>رد الدكتور</th>
+<th>الملف</th>
+</tr>
+</thead>
+<tbody id="studentAssignments"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- صفحة الدكتور -->
+<div id="doctorPage" class="hidden">
+<div class="card">
+<button type="button" class="gray" onclick="logout()">تسجيل خروج</button>
+<h2>صفحة الدكتور</h2>
+<p>مرحبًا دكتور: <strong id="doctorNameShow"></strong></p>
+</div>
+
+<div class="card">
+<h3>التكاليف المرسلة إليك</h3>
+<div class="table-responsive">
+<table>
+<thead>
+<tr>
+<th>الطالب</th>
+<th>العنوان</th>
+<th>الوصف</th>
+<th>الملف</th>
+<th>التقييم والرد</th>
+</tr>
+</thead>
+<tbody id="doctorAssignments"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+</div>
+
+<footer>
+تصميم: عامر الشعيبي - 776881748
+</footer>
+
+<script>
+var ADMIN_PASSWORD = "amer2002";
+var STUDENT_PASSWORD = "stud112";
+var currentUser = "";
+var currentType = "";
+
+var fallbackDoctors = [];
+var fallbackAssignments = [];
+
+function getDoctors(){
+  try{
+    var data = localStorage.getItem("doctors");
+    return data ? JSON.parse(data) : fallbackDoctors;
+  }catch(e){ 
+    return fallbackDoctors; 
+  }
+}
+
+function saveDoctors(doctors){
+  try {
+    localStorage.setItem("doctors", JSON.stringify(doctors));
+  } catch(e) {
+    fallbackDoctors = doctors;
+  }
+}
+
+function getAssignments(){
+  try{
+    var data = localStorage.getItem("assignments");
+    return data ? JSON.parse(data) : fallbackAssignments;
+  }catch(e){ 
+    return fallbackAssignments; 
+  }
+}
+
+function saveAssignments(assignments){
+  try {
+    localStorage.setItem("assignments", JSON.stringify(assignments));
+  } catch(e) {
+    fallbackAssignments = assignments;
+  }
+}
+
+function showMsg(place,text,isError){
+  var box = document.getElementById(place);
+  if(box) box.innerHTML = "<div class='msg " + (isError ? "err" : "") + "'>" + text + "</div>";
+}
+
+function hideAll(){
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("adminPage").classList.add("hidden");
+  document.getElementById("studentPage").classList.add("hidden");
+  document.getElementById("doctorPage").classList.add("hidden");
+}
+
+function login(){
+  var type = document.getElementById("loginType").value;
+  var name = document.getElementById("loginName").value.trim();
+  var pass = document.getElementById("loginPass").value.trim();
+
+  if(name === "" || pass === ""){
+    showMsg("loginMsg","ادخل اسم المستخدم وكلمة المرور",true);
+    return;
+  }
+
+  if(type === "admin" && pass === ADMIN_PASSWORD){
+    currentUser = name; currentType = "admin"; hideAll();
+    document.getElementById("adminPage").classList.remove("hidden");
+    renderAdmin();
+  } else if(type === "student" && pass === STUDENT_PASSWORD){
+    currentUser = name; currentType = "student"; hideAll();
+    document.getElementById("studentPage").classList.remove("hidden");
+    document.getElementById("studentNameShow").textContent = currentUser;
+    renderStudent();
+  } else if(type === "doctor"){
+    var doctors = getDoctors();
+    var found = doctors.some(function(d){ return d.name === name && d.password === pass; });
+    if(found){
+      currentUser = name; currentType = "doctor"; hideAll();
+      document.getElementById("doctorPage").classList.remove("hidden");
+      document.getElementById("doctorNameShow").textContent = currentUser;
+      renderDoctor();
+    }else{ showMsg("loginMsg","بيانات الدخول غير صحيحة",true); }
+  } else { showMsg("loginMsg","بيانات الدخول غير صحيحة",true); }
+}
+
+function logout(){
+  currentUser = ""; currentType = ""; hideAll();
+  document.getElementById("loginPage").classList.remove("hidden");
+  document.getElementById("loginName").value = "";
+  document.getElementById("loginPass").value = "";
+}
+
+function addDoctor(){
+  var name = document.getElementById("doctorName").value.trim();
+  var pass = document.getElementById("doctorPass").value.trim();
+
+  if(name === "" || pass === ""){
+    showMsg("adminMsg","ادخل اسم الدكتور وكلمة المرور",true);
+    return;
+  }
+
+  var doctors = getDoctors();
+  for(var i=0;i<doctors.length;i++){
+    if(doctors[i].name.toLowerCase() === name.toLowerCase()){
+      showMsg("adminMsg","هذا الدكتور موجود مسبقًا",true);
+      return;
+    }
+  }
+
+  doctors.push({ id: "doc_" + Date.now(), name: name, password: pass });
+  saveDoctors(doctors);
+
+  document.getElementById("doctorName").value = "";
+  document.getElementById("doctorPass").value = "";
+
+  showMsg("adminMsg","تمت إضافة الدكتور بنجاح",false);
+  renderAdmin();
+}
+
+function renderAdmin(){
+  var doctors = getDoctors();
+  var table = document.getElementById("doctorsTable");
+  table.innerHTML = doctors.length === 0 ? "<tr><td colspan='3'>لا يوجد دكاترة</td></tr>" : "";
+
+  doctors.forEach(function(doc){
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + doc.name + "</td>" +
+                   "<td><button type='button' onclick='editDoctor(\""+doc.id+"\")'>تعديل</button></td>" +
+                   "<td><button type='button' class='danger' onclick='deleteDoctor(\""+doc.id+"\")'>حذف</button></td>";
+    table.appendChild(tr);
+  });
+
+  var assignments = getAssignments();
+  var adminAssign = document.getElementById("adminAssignments");
+  adminAssign.innerHTML = assignments.length === 0 ? "<tr><td colspan='4'>لا توجد تكاليف</td></tr>" : "";
+  
+  assignments.forEach(function(asm){
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>"+asm.student+"</td><td>"+asm.doctor+"</td><td>"+asm.title+"</td><td>"+(asm.grade ? "تم التقييم" : "بانتظار التقييم")+"</td>";
+    adminAssign.appendChild(tr);
+  });
+}
+
+function deleteDoctor(id){
+  if(!confirm("هل تريد حذف الدكتور؟")) return;
+  saveDoctors(getDoctors().filter(function(d){ return d.id !== id; }));
+  showMsg("adminMsg","تم حذف الدكتور",false);
+  renderAdmin();
+}
+
+function editDoctor(id){
+  var doctors = getDoctors();
+  var doc = doctors.find(function(d){ return d.id === id; });
+  if(!doc) return;
+
+  var newName = prompt("اسم الدكتور الجديد:", doc.name);
+  var newPass = prompt("كلمة المرور الجديدة:", doc.password);
+  if(!newName || !newPass || newName.trim() === "" || newPass.trim() === "") return;
+
+  var oldName = doc.name;
+  doc.name = newName.trim(); doc.password = newPass.trim();
+  saveDoctors(doctors);
+
+  var assignments = getAssignments();
+  assignments.forEach(function(a){ if(a.doctor === oldName) a.doctor = doc.name; });
+  saveAssignments(assignments);
+
+  showMsg("adminMsg","تم تعديل الدكتور",false);
+  renderAdmin();
+}
+
+function renderStudent(){
+  var doctors = getDoctors();
+  var select = document.getElementById("studentDoctor");
+  select.innerHTML = doctors.length === 0 ? "<option value=''>لا يوجد دكاترة متاحون</option>" : "";
+  doctors.forEach(function(d){ select.innerHTML += "<option value='"+d.name+"'>"+d.name+"</option>"; });
+
+  var assignments = getAssignments();
+  var tbody = document.getElementById("studentAssignments");
+  tbody.innerHTML = "";
+  var count = 0;
+
+  assignments.forEach(function(asm){
+    if(asm.student === currentUser){
+      count++;
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>"+asm.doctor+"</td><td>"+asm.title+"</td><td>"+(asm.grade || "لم يتم التقييم")+"</td><td>"+(asm.reply || "لا يوجد رد")+"</td><td>"+fileLink(asm)+"</td>";
+      tbody.appendChild(tr);
+    }
+  });
+  if(count === 0) tbody.innerHTML = "<tr><td colspan='5'>لا توجد تكاليف مرسلة</td></tr>";
+}
+
+function sendAssignment(){
+  var doctor = document.getElementById("studentDoctor").value;
+  var title = document.getElementById("assignmentTitle").value.trim();
+  var desc = document.getElementById("assignmentDesc").value.trim();
+  var fileInput = document.getElementById("assignmentFile");
+
+  if(!doctor){ showMsg("studentMsg","لا يوجد دكتور متاح",true); return; }
+  if(title === "" || desc === "" || fileInput.files.length === 0){ showMsg("studentMsg","أكمل البيانات وأرفق ملف",true); return; }
+
+  var file = fileInput.files[0];
+  if(file.size > 2000000){ showMsg("studentMsg","حجم الملف كبير. الحد الأقصى 2 ميجا",true); return; }
+
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var assignments = getAssignments();
+    assignments.push({ id: "asm_" + Date.now(), student: currentUser, doctor: doctor, title: title, desc: desc, fileName: file.name, fileData: e.target.result, grade: "", reply: "" });
+    saveAssignments(assignments);
+    document.getElementById("assignmentTitle").value = ""; document.getElementById("assignmentDesc").value = ""; fileInput.value = "";
+    showMsg("studentMsg","تم إرسال التكليف",false);
+    renderStudent();
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderDoctor(){
+  var assignments = getAssignments();
+  var tbody = document.getElementById("doctorAssignments");
+  tbody.innerHTML = "";
+  var count = 0;
+
+  assignments.forEach(function(asm){
+    if(asm.doctor === currentUser){
+      count++;
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>"+asm.student+"</td><td>"+asm.title+"</td><td>"+asm.desc+"</td><td>"+fileLink(asm)+"</td>" +
+                     "<td><input type='text' placeholder='التقييم' value='"+(asm.grade || "")+"' id='grade_"+asm.id+"'>" +
+                     "<textarea placeholder='رد الدكتور' id='reply_"+asm.id+"'>"+(asm.reply || "")+"</textarea>" +
+                     "<button type='button' class='success' onclick='saveEvaluation(\""+asm.id+"\")'>حفظ الرد</button></td>";
+      tbody.appendChild(tr);
+    }
+  });
+  if(count === 0) tbody.innerHTML = "<tr><td colspan='5'>لا توجد تكاليف مرسلة إليك</td></tr>";
+}
+
+function saveEvaluation(id){
+  var grade = document.getElementById("grade_" + id).value.trim();
+  var reply = document.getElementById("reply_" + id).value.trim();
+  if(grade === "" || reply === ""){ alert("ادخل التقييم والرد"); return; }
+
+  var assignments = getAssignments();
+  var asm = assignments.find(function(a){ return a.id === id; });
+  if(asm) { asm.grade = grade; asm.reply = reply; }
+  saveAssignments(assignments);
+  alert("تم حفظ التقييم والرد");
+  renderDoctor();
+}
+
+function fileLink(item){
+  return item.fileData ? "<a href='" + item.fileData + "' target='_blank'>مشاهدة</a><br><a href='" + item.fileData + "' download='" + item.fileName + "'>تحميل</a>" : "لا يوجد ملف";
+}
+</script>
+</body>
+</html>
